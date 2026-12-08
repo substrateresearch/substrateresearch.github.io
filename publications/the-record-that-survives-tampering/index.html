@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A demonstration audit report from the ACCL programme: receipts for agent tool calls at the MCP layer, independently verified — six planted tampers, six caught, and what was not established stated at the same size."><title>The record that survives tampering | Substrate Research</title><link rel="canonical" href="https://substrateresearch.org/publications/the-record-that-survives-tampering/"><meta property="og:type" content="article"><meta property="og:title" content="The record that survives tampering | Substrate Research"><meta property="og:description" content="A demonstration audit report from the ACCL programme: receipts for agent tool calls at the MCP layer, independently verified — six planted tampers, six caught, and what was not established stated at the same size."><meta property="og:url" content="https://substrateresearch.org/publications/the-record-that-survives-tampering/"><meta property="og:image" content="https://substrateresearch.org/assets/img/accl-panel.jpg"><meta property="og:image:width" content="1920"><meta property="og:image:height" content="1280"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="The record that survives tampering | Substrate Research"><meta name="twitter:description" content="A demonstration audit report from the ACCL programme: receipts for agent tool calls at the MCP layer, independently verified — six planted tampers, six caught, and what was not established stated at the same size."><meta name="twitter:image" content="https://substrateresearch.org/assets/img/accl-panel.jpg"><link rel="stylesheet" href="/assets/site.css"></head><body><a class="skip" href="#main">Skip to content</a><div class="dateline"><div class="container"><span>Vol. I &middot; Est. 2026</span><span>Independent &amp; unaffiliated</span><span>All failures documented</span></div></div><header><div class="nameplate"><a class="brandname" href="/">Substrate Research</a><div class="tagline">An institute for the study of machine intelligence, and for the record of its disappointments.</div></div><nav class="nav" aria-label="Main navigation"><div class="container"><a href="/research/">Research</a><a href="/projects/">Projects</a><a href="/obituaries/">Obituaries</a><a href="/claims/">Claims</a><a href="/stories/">Stories</a><a href="/evaluations/">Evaluations</a><a href="/publications/" aria-current="page">Publications</a><a href="/perspectives/">Perspectives</a><a href="/about/">About</a></div></nav></header><main id="main">
+<section class="pagehead"><div class="container">
+<div class="kicker">Publications &middot; A demonstration audit report &mdash; ACCL</div>
+<h1>The record that survives tampering.</h1>
+<p class="standfirst">ACCL-MCP-01 &middot; 7 December 2026. A demonstration audit, in the form a client engagement would take, performed on the Institute&rsquo;s own reference system: receipts for agent tool calls at the MCP layer, checked by an independent verifier. It is labelled a demonstration because that is what it is &mdash; no client was involved, and no client is implied.</p>
+</div></section>
+<div class="container"><hr class="rule">
+<div class="prose">
+<h2>1. Scope and exclusions</h2>
+<p>One MCP client, one MCP server, one deterministic tool, the local (STDIO) transport, and a test set of six tool calls. Excluded, by the specification frozen before the build: every MCP method other than <code>tools/call</code>; network (HTTP) transport; authentication of caller identity; any judgement of whether a call <em>should</em> have been made; and any claim to prevent a tool returning a wrong answer in the first place. The system detects alteration after the fact. It does not stand in the way of a bad call.</p>
+<h2>2. The system as recorded</h2>
+<p>A stock client and a reference server from the official Python MCP SDK (mcp 1.30.0), both <strong>unmodified</strong>; between baseline and audited runs, only the client&rsquo;s endpoint configuration differed. The single tool, <code>int_arith</code>, adds, subtracts and multiplies canonical integers under strict signed-int32 semantics: overflow is rejected as an error outcome, never wrapped around. A deliberate <code>boom</code> operation raises a server error on request, so the test set could contain an honest failure.</p>
+<p>The six calls: add 2+40; multiply &minus;7&times;6; subtract 5&minus;9; an add that overflows int32; the <code>boom</code> server error; and a malformed call, carrying a non-integer argument, refused by the server&rsquo;s own validation. Three successes and three errors &mdash; a record that only keeps the successes would be a brochure, not evidence.</p>
+<h2>3. Method</h2>
+<p>A proxy written against the Python standard library alone sat between client and server, forwarding the original bytes. Before each call it issued an <strong>execution contract</strong> &mdash; the tool, a SHA-256 hash of the canonicalised arguments, the caller as presented, the time, the server&rsquo;s identity as configured. After each response it issued a <strong>receipt</strong> &mdash; the result&rsquo;s hash, the status, the duration. Contracts and receipts entered a hash-chained log of twelve entries; the forwarded traffic was recorded separately, as the verifier&rsquo;s cross-check source.</p>
+<p>The verifier is a second standard-library program. It shares no code path with the proxy beyond the canonical-JSON and SHA-256 primitives the architecture permits it to share, and it runs seven named checks: chain integrity, completeness, argument-hash and result-hash coherence, <strong>status coherence</strong>, ordering, and re-execution &mdash; the verifier implements the int32 arithmetic itself, from the tool&rsquo;s contract, and compares its own answers against the recorded ones.</p>
+<h2>4. Findings</h2>
+<table>
+<tr><th>Check</th><th>Result</th><th>Evidence class</th></tr>
+<tr><td>Transparency &mdash; proxied results identical to the direct baseline</td><td>Established &mdash; 6 of 6, full-record equality</td><td>E1</td></tr>
+<tr><td>Completeness &mdash; every contract matched by exactly one receipt</td><td>Established &mdash; 6 contracts, 6 receipts, no orphans, no duplicates</td><td>E1</td></tr>
+<tr><td>Integrity &mdash; hashes and chain</td><td>Established &mdash; every recomputation matches; chain intact over 12 of 12 entries</td><td>E1</td></tr>
+<tr><td>Status coherence &mdash; receipt status against recorded traffic</td><td>Established &mdash; including on the error calls</td><td>E1</td></tr>
+<tr><td>Re-execution &mdash; the verifier&rsquo;s own arithmetic against the record</td><td>Established &mdash; 6 of 6 matched, successes and error outcomes alike</td><td><strong>E2, per call</strong></td></tr>
+</table>
+<p><strong>Overall verdict: MCP-RECEIPTS-ESTABLISHED &mdash; reported PASS*.</strong> The asterisk is load-bearing: every implemented check passes, and provenance remains INDETERMINATE. The log is Cross-checked evidence (E1). Corroboration (E2) is earned per call, only where the verifier independently re-executed the work. Hardware attestation (E3) is not claimed; it is not claimed anywhere in the Institute&rsquo;s work, because nothing the Institute runs can produce it.</p>
+<h2>5. What was not established</h2>
+<p>Stated at the size it actually is:</p>
+<ul>
+<li><strong>Physical execution on any particular machine.</strong> Provenance is INDETERMINATE. A receipt is not proof of where anything ran.</li>
+<li><strong>Caller identity.</strong> The caller is recorded as it presented itself (<code>mcp</code>), never authenticated.</li>
+<li><strong>Correctness beyond re-execution.</strong> For this deterministic tool, re-execution covers the recorded results. For a non-deterministic tool &mdash; none was in this test set &mdash; a receipt would prove what came back, not that it was right.</li>
+<li><strong>Coordinated forgery.</strong> Tamper detection assumes a single altered artifact. An attacker who rewrites the log <em>and</em> the recorded traffic, consistently, defeats the cross-checks between them; re-execution still speaks to that case, for deterministic tools only. This limit is inside the specification&rsquo;s stated bounds, and it is printed here rather than footnoted.</li>
+</ul>
+<h2>6. The tamper trials</h2>
+<p>Six tampers were planted on <em>copies</em> of the record; the judged originals were never altered, and an untampered copy passes. Six of six were caught, each failing closed:</p>
+<table>
+<tr><th>Tamper</th><th>Caught by</th></tr>
+<tr><td>Altered result</td><td>Result-hash coherence; and re-execution &mdash; the verifier computed 42, the record said 43</td></tr>
+<tr><td>Altered argument hash</td><td>Argument-hash coherence; chain integrity</td></tr>
+<tr><td>Dropped receipt</td><td>Completeness; chain integrity</td></tr>
+<tr><td>Duplicated receipt</td><td>Completeness; chain integrity</td></tr>
+<tr><td>Two entries swapped</td><td>Chain integrity, at both swap points</td></tr>
+<tr><td>Altered status on the <strong>final</strong> receipt</td><td>Status coherence &mdash; the receipt said success, the recorded traffic said error; and chain integrity</td></tr>
+</table>
+<p>The last row is the one this report exists for. A hash chain, alone, cannot protect its own tail: the final entry has no successor to betray a change in it. That hole was found on paper, in preflight, before the build &mdash; and the status-coherence check exists because the preflight refused to let the design ship without it. The chain is necessary. The chain is not sufficient. Both sentences are the finding.</p>
+<h2>7. Recommendations</h2>
+<ol>
+<li>Any deployment adopting this method should exchange the chain&rsquo;s head hash with an independent party the day a recording window closes. That anchor is what makes every later copy checkable.</li>
+<li>Error calls must be receipted, not dropped. Half of this test set was errors; the chain continuing past them is part of the evidence, not an embarrassment in it.</li>
+<li>Treat the tail entry of any chained log as a first-class attack surface. If a verifier does not cross-check it against something outside the chain, it is not verified.</li>
+</ol>
+<h2>8. Run it yourself</h2>
+<p>The milestone rig &mdash; proxy, verifier, and the six tamper tests &mdash; was built to be re-run by a stranger, and its judged record is the sole basis for every number on this page. The wider programme is presented at <a href="/publications/what-ran-where-it-ran/">What ran, where it ran</a>. The Institute would rather you tested the verdicts than believed this report.</p>
+<p>All failures documented.</p>
+<hr class="rule">
+<h2>Record of changes</h2>
+<p>This report is never edited silently. Every change since publication is recorded here, dated, in the order it was made.</p>
+<p>Published 7 December 2026. No changes since publication.</p>
+<p><a href="/publications/">&larr; All publications</a></p>
+</div></div>
+</main><footer class="footer"><div class="container"><div>&copy; 2026 Substrate Research &middot; Independent research initiative<br><span class="colophon">Set in Georgia &amp; Courier. No neural networks were consulted about their feelings. Yes, the wall story is true. No, we will not be taking questions about the wall.</span></div><div><a href="/obituaries/">Obituaries</a> &middot; <a href="/publications/">Publications</a> &middot; <a href="/about/">About &amp; principles</a></div></div></footer></body></html>
