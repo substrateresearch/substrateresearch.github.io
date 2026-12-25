@@ -88,3 +88,22 @@ body{background-image:radial-gradient(rgba(27,23,16,.10) 1px,transparent 1.15px)
 .bubble::after{content:"";position:absolute;left:44px;bottom:-13px;border-width:13px 9px 0 9px;border-style:solid;border-color:var(--ink) transparent transparent transparent}
 .bubble::before{content:"";position:absolute;left:47px;bottom:-8px;border-width:9px 6px 0 6px;border-style:solid;border-color:#fffdf4 transparent transparent transparent;z-index:1}
 @media(max-width:820px){body{font-size:17.5px}.standfirst{font-size:19.5px}.nameplate .brandname{letter-spacing:.07em}.ledger td{font-size:15.5px}.ledger td:last-child{white-space:normal}.cols{grid-template-columns:1fr}.cols article{border-right:0;border-bottom:1px solid var(--ink)}.cols article:last-child{border-bottom:0}.dateline .container{justify-content:center;text-align:center}}
+
+/* Mobile + print polish, appended 2026-12-24. Layout behaviour only: no colour, font, spacing or layout change reaches the desktop rendering — every rule below sits inside a max-width or print query. Mobile: long unbreakable strings (SHA-256 hashes in <code>) wrapped instead of forcing the page wide; tables contained so a wide table scrolls inside its own box rather than pushing the page; the three padded boxes tightened for small screens. Print: white ground, ink links, full measure, boxes and rows kept whole across page breaks. */
+@media(max-width:720px){
+code,.mono{overflow-wrap:anywhere}
+table{display:block;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+.ledger{padding:6px 12px 12px}
+.obit{padding:16px 14px}
+.predict{padding:16px 14px}
+}
+@media print{
+body{background:#fff;background-image:none;color:#000}
+.container{width:100%}
+a{color:#000}
+code{overflow-wrap:anywhere}
+.ledger,.obit,.predict,.panel,.bubble,table.verdict,table.verdict th{background:#fff}
+.ledger,.obit,.panel{box-shadow:none}
+.ledger,.obit,.predict,.panel,.bubble{break-inside:avoid}
+tr{break-inside:avoid}
+}
